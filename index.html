@@ -159,7 +159,6 @@ a{color:var(--blue)}
 <script>
 {
 /* ===== DONNÉES À METTRE À JOUR ===== */
-const asOf='27 décembre 2026';
 // tous les patineurs des 10 équipes, une ligne par équipe. clé:[nom, pays, matchs joués, buts, aides]
 // clé = pays + numéro de chandail (can8), sauf pour les joueurs choisis au pool. 'G' à la fin = gardien, caché du tableau.
 const P={
@@ -228,7 +227,6 @@ E.forEach(e=>e.r=1+E.filter(o=>o.t>e.t).length);
 const top=E.filter(e=>e.r===1),next=E.find(e=>e.r>1),L=top[0];
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a.at(-1);
 $('title').textContent=top.length>1?`${list(top.map(e=>e.n))} à égalité avec ${pl(L.t,'point')}`:`${L.n} mène avec ${pl(L.t,'point')}`;
-$('lead').textContent=`Après les matchs du ${asOf.replace(/ \d{4}$/,'')}`;
 
 const max=Math.max(20,Math.ceil(L.t/20)*20),q=[1,2,3,4].map(n=>n*max/4);
 $('marks').innerHTML='<u></u>'+q.map((v,i)=>`<i class="${['','c','','g'][i]}" style="left:${v/max*100}%"></i>`).join('');
@@ -265,6 +263,9 @@ const show=ds=>ds.map(a=>`<div><h3>${day.format(at(a[0])).replace(/^./,c=>c.toUp
  if(g.length<4)return `<div class="g x"><span>${esc(g[1])}</span><b class="t">${hm(at(g))}</b></div>`;
  const f=g[2]!=null;return `<div class="g"><span class="${f&&g[2]>g[4]?'w':''}">${C[g[1]]}</span><b class="${f?'':'t'}">${f?g[2]+' – '+g[4]+(g[5]?`<small>${g[5]==='T'?'t. b.':'prol.'}</small>`:''):hm(at(g))}</b><span class="${f&&g[4]>g[2]?'w':''}">${C[g[3]]}</span>${g[6]?`<small class="rd">${esc(g[6])}</small>`:''}</div>`}).join('')}</div>`).join('');
 const ds=Object.values(by),fin=g=>g.length>3&&g[2]!=null;
+// dernier match compté
+const last=G.filter(fin).at(-1);
+$('lead').textContent=`Après ${C[last[1]]} – ${C[last[3]]}, ${new Intl.DateTimeFormat('fr-CA',{day:'numeric',month:'long',timeZone:tz}).format(at(last))}`;
 $('days').innerHTML=show([...new Set([ds.findLast(a=>a.some(fin)),ds.find(a=>a.some(g=>!fin(g)))])].filter(Boolean));
 $('all').innerHTML=show(ds);
 
