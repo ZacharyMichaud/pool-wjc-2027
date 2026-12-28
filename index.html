@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pool WJC 2027</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="Classement d'un pool de hockey entre amis pour le Championnat mondial junior 2027. On y suit le total de chaque participant sur une patinoire, sa fiche de choix (podium, 5 joueurs, MVP), un tableau triable des statistiques avec un badge par participant (joueurs choisis ou tous les joueurs du tournoi), la répartition des votes, les derniers et prochains matchs et les classements de groupe. Page en français, rouge, blanc et bleu. Aussi: hockey pool standings, leaderboard, World Juniors tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Saira:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#11151b);--ink:light-dark(#14161a,#f1f3f6);--soft:light-dark(#565c66,#a9b1bd);--line:light-dark(#d9dce1,#333b47);
+--red:light-dark(#c8102e,#9c1029);--redink:light-dark(#c8102e,#ff7d8d);--blue:light-dark(#0a4ea2,#79adff);
+--ice:light-dark(#fff,#1a212b);--gold:#ffcf33;--rl:light-dark(#c8102e,#e2455c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px);max-width:20ch;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,38px);margin-bottom:8px}
+h3{font-size:22px}
+p{margin:0}
+.band{padding:clamp(30px,4.5vw,60px) max(16px,calc((100% - 1200px)/2))}
+.top{background:var(--red);color:#fff}
+.name{font-weight:700;margin-bottom:14px}
+.lead{margin:12px 0 26px;font-size:17px;max-width:62ch}
+.hint{margin-top:14px;font-size:15px}
+.intro{color:var(--soft)}
+h2+.cards,h2+.pls,h2+.days{margin-top:22px}
+
+.rink{--nm:240px;--pk:48px;position:relative;background:var(--ice);color:var(--ink);border-radius:clamp(26px,5vw,64px);border:5px solid #fff;outline:5px solid var(--gold);margin:5px;padding:14px clamp(12px,3vw,40px) 18px;overflow:hidden}
+.marks{position:absolute;inset:0 calc(clamp(12px,3vw,40px) + var(--pk)/2) 0 calc(clamp(12px,3vw,40px) + var(--nm) + 12px + var(--pk)/2)}
+.marks i{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:var(--blue);opacity:.32}
+.marks i.c{background:var(--rl);opacity:.42}
+.marks i.g{width:3px;margin-left:-1px;background:var(--rl);opacity:.6}
+.marks u{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px;border:4px solid var(--blue);border-radius:50%;opacity:.2}
+.scale{position:relative;height:26px;margin-left:calc(var(--nm) + 12px + var(--pk)/2);margin-right:calc(var(--pk)/2);font-size:14px;font-weight:700;color:var(--soft)}
+.scale span{position:absolute;transform:translateX(-50%);background:var(--ice);padding:0 6px;border-radius:4px;white-space:nowrap}
+.lane{position:relative;display:grid;grid-template-columns:var(--nm) minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:50px;padding:4px 0;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.lane:hover .who b{text-decoration:underline;text-underline-offset:3px}
+.lane:focus-visible,.f:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.who{display:grid;grid-template-columns:24px 30px minmax(0,1fr);gap:8px;align-items:center;line-height:1.15}
+.who .num{font-size:22px;color:var(--soft)}
+.who b{font-weight:600;overflow-wrap:break-word}
+.lane.me .who b{background:var(--gold);color:#14161a;padding:3px 7px;border-radius:5px;justify-self:start}
+.run{position:relative;height:36px;margin-right:var(--pk)}
+.run s{position:absolute;left:0;top:14px;height:8px;border-radius:4px;background:var(--blue)}
+.first .run s{background:var(--rl)}
+.puck{position:absolute;top:1px;width:var(--pk);height:34px;border-radius:50%/42%;background:#14161a;color:#fff;border:2px solid light-dark(#14161a,#cfd6e0);box-shadow:0 4px 0 light-dark(#4a4f58,#5d6776);display:grid;place-items:center;font-size:21px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:34px 32px}
+.f{border-top:6px solid var(--blue);padding-top:12px}
+.f.first{border-color:var(--rl)}
+.f.me{border-color:var(--gold);background:light-dark(#fff7d9,#2c2814);box-shadow:0 0 0 12px light-dark(#fff7d9,#2c2814)}
+.f header{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.f h3{flex:1;font-size:25px;overflow-wrap:break-word}
+.f header .num{font-size:36px;white-space:nowrap}
+.f header small{font:600 15px Saira,sans-serif;color:var(--soft)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto 34px;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line)}
+.row em{font-style:normal;font-size:14px;color:var(--soft)}
+.row strong{text-align:right;font-size:18px}
+.zero{color:var(--soft);font-weight:400}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:8px;margin-top:12px;font-size:15px}
+.pod div>span:first-child{display:block;font-size:14px;color:var(--soft)}
+.pod b{font-weight:600}
+.ok{color:var(--redink);font-weight:700}
+
+.alt{--af:light-dark(#0a4ea2,#0c2c5c);background:var(--af);color:#fff}
+.hd{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.hd h2{margin:0}
+#tous{min-height:44px;padding:0 18px;border:2px solid #fff;border-radius:22px;background:none;color:#fff;font:600 16px Saira,system-ui,sans-serif;cursor:pointer}
+#tous:hover{background:#fff;color:#0a4ea2}
+.alt button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.st th{position:sticky;top:0;z-index:1;background:var(--af);color:#dbe7fa;padding-block:0;height:44px}
+.st th button{min-width:34px;height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:right;cursor:pointer}
+.st [aria-sort=descending] button{color:#fff;font-weight:700;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:5px}
+.st th,.st td{border-color:#ffffff40}
+.st b{font-weight:700}
+.st em{font-style:normal;font-size:13px;color:#dbe7fa}
+.st .p{font-weight:700;font-size:19px}
+.st th:last-child,.st td:last-child{text-align:left;padding-left:28px;width:34%;font-weight:400}
+.ini{display:none}
+.bds{display:flex;flex-wrap:wrap;gap:4px}
+.bd{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0003;color:#fff;font:700 13px/1 Saira,system-ui,sans-serif}
+
+.votes{margin-top:22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+.v{margin-top:14px}
+.v div{display:flex;justify-content:space-between;font-weight:600}
+.v i{display:block;height:14px;background:var(--rl);border-radius:0 7px 7px 0;margin:4px 0}
+
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:30px 40px}
+.days h3{border-bottom:4px solid var(--rl);padding-bottom:6px}
+.g{display:grid;grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line);align-items:center}
+.g>:first-child{text-align:right}
+.g b{text-align:center;white-space:nowrap;font-weight:700}
+.g b.t{font-weight:400;color:var(--soft)}
+.g .w{font-weight:700}
+.g small{display:block;font-size:13px;font-weight:400;line-height:1}
+.g .rd{grid-column:1/-1;order:-1;text-align:center;color:var(--soft)}
+.g.x{grid-template-columns:minmax(0,1fr) auto}.g.x>:first-child{text-align:left}
+.grp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:32px 48px;margin-top:44px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th{font-weight:400;color:var(--soft);font-size:14px}
+th,td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td:last-child{font-weight:700}
+details{margin-top:22px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--blue);cursor:pointer}
+summary::before{content:"+";width:1.2em;font-size:22px}
+[open]>summary::before{content:"–"}
+summary:focus-visible{outline:3px solid var(--blue)}
+details .days{margin-top:12px}
+.gt{table-layout:fixed}.gt th:first-child{width:27%}
+footer{border-top:8px solid var(--blue);padding-block:22px}
+footer p{font-size:15px}
+a{color:var(--blue)}
+@media(max-width:900px){.votes{gap:26px 24px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.f{display:none}.f.me,.cards:not(:has(.me)) .f:first-child{display:block}}
+@media(max-width:640px){.rink{--nm:134px;--pk:40px;font-size:14px}.who{grid-template-columns:14px 28px minmax(0,1fr);gap:5px}.bd{width:28px;height:28px}.fn{display:none}.ini{display:inline}.st td,.st th{padding-inline:3px}.st th:last-child,.st td:last-child{padding-left:12px;width:auto}.st td{font-size:15px}.st th button{min-width:26px}.gt{font-size:14px}.gt th{font-size:13px}.gt td,.gt th{padding-inline:2px}.who .num{font-size:18px}.puck{font-size:19px;height:32px}}
+</style>
+</head>
+<body>
+<section class="band top">
+  <p class="name">Pool WJC 2027</p>
+  <h1 id="title">Classement du pool</h1>
+  <p class="lead" id="lead"></p>
+  <div class="rink"><div class="marks" id="marks"></div><div class="scale" id="scale"></div><div id="lanes" style="position:relative"></div></div>
+  <p class="hint">Touche ton nom pour voir tes choix.</p>
+</section>
+
+<section class="band">
+  <h2>Les choix</h2>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="band alt">
+  <div class="hd"><h2>Qui rapporte quoi</h2><button id="tous" type="button">Tous les joueurs</button></div>
+  <table class="st"><thead><tr><th>Joueur</th><th><button type="button" data-c="2">MJ</button></th><th><button type="button" data-c="3">B</button></th><th><button type="button" data-c="4">A</button></th><th><button type="button" data-c="5">PTS</button></th><th>Choisi par</th></tr></thead><tbody id="st"></tbody></table>
+</section>
+
+<section class="band">
+  <h2 id="vt">Encore 20 points à prendre</h2>
+  <p class="intro">Bonne place 5, mauvaise place 3, MVP 5.</p>
+  <div class="votes" id="votes"></div>
+</section>
+
+<section class="band" style="border-top:8px solid var(--rl)">
+  <h2>Matchs</h2>
+  <div class="days" id="days"></div>
+  <details><summary>Tous les matchs (heure de l'Est)</summary><div class="days" id="all"></div></details>
+  <div class="grp" id="grp"></div>
+</section>
+
+<footer class="band">
+  <p>Source : <a href="https://www.iihf.com/tournaments/2027/iihf-world-junior-championship-2027/stats">IIHF</a></p>
+</footer>
+
+<script>
+{
+/* ===== DONNÉES À METTRE À JOUR ===== */
+const asOf='27 décembre 2026';
+// tous les patineurs des 10 équipes, une ligne par équipe. clé:[nom, pays, matchs joués, buts, aides]
+// clé = pays + numéro de chandail (can8), sauf pour les joueurs choisis au pool. 'G' à la fin = gardien, caché du tableau.
+const P={
+ can8:["Braeden Cootes",'CAN',1,3,0],can27:["Caleb Malhotra",'CAN',1,1,1],desnoyers:["Caleb Desnoyers",'CAN',1,1,1],reschny:["Cole Reschny",'CAN',1,0,1],can14:["Mathis Preston",'CAN',1,0,1],can26:["Maddox Dagenais",'CAN',1,1,0],can28:["Brady Martin",'CAN',1,0,0],zhilkin:["Dima Zhilkin",'CAN',1,0,0],can19:["Maddox Schultz",'CAN',1,0,0],can16:["Tommy Lafrenière",'CAN',1,0,0],can12:["Beckett Hamilton",'CAN',1,0,0],can11:["Tynan Lawrence",'CAN',1,0,0],can7:["Jack Nesbitt",'CAN',1,0,0],rudolph:["Daxon Rudolph",'CAN',1,0,2],dupont:["Landon DuPont",'CAN',1,1,1],can20:["Keaton Verhoeff",'CAN',1,0,1],can10:["Cameron Reid",'CAN',1,0,1],can5:["Carson Carels",'CAN',1,0,1],can4:["Ryan Lin",'CAN',1,0,1],can24:["Brek Liske",'CAN',1,0,0],
+ cihar:["Vojtěch Čihař",'CZE',2,1,4],cze8:["Vít Záhejský",'CZE',2,1,4],cze23:["Matouš Kucharčík",'CZE',2,0,3],novotny:["Adam Novotný",'CZE',2,1,1],cze18:["Tomáš Poletín",'CZE',2,1,1],cze12:["Petr Tomek",'CZE',2,1,1],benak:["Adam Benák",'CZE',2,1,1],nestrasil:["Václav Nestrašil",'CZE',2,2,0],cze20:["Dominik Řípa",'CZE',2,0,1],cze14:["Vít Macek",'CZE',2,1,0],cze10:["Jakub Lev",'CZE',2,1,0],cze19:["Viktor Šámal",'CZE',1,0,0],cze17:["Jakub Frolo",'CZE',1,0,0],cze25:["Michal Šebesta",'CZE',2,0,0],cze29:["Vladimír Dravecký",'CZE',2,0,2],cze21:["Jakub Vaněček",'CZE',2,1,0],cze4:["Lukáš Kachlíř",'CZE',2,1,0],cze6:["Radim Mrtka",'CZE',1,0,0],cze3:["Jiri Kamas",'CZE',1,0,0],cze16:["Teodor Vápeník",'CZE',2,0,0],cze13:["Ondřej Ruml",'CZE',2,0,0],cze5:["Matyáš Michálek",'CZE',2,0,0],
+ wyttenbach:["Ethan Wyttenbach",'USA',1,2,2],nelson:["Sammy Nelson",'USA',1,0,2],usa12:["Mikey Berchild",'USA',1,0,2],usa83:["Jacob Kvasnicka",'USA',1,0,1],usa9:["Carter Sanderson",'USA',1,0,1],cullen:["Wyatt Cullen",'USA',1,1,0],usa11:["Cole McKinney",'USA',1,1,0],usa16:["Teddy Mutryn",'USA',0,0,0],usa26:["Victor Plante",'USA',1,0,0],usa21:["Cullen Potter",'USA',1,0,0],mooney:["LJ Mooney",'USA',1,0,0],usa17:["Jack Hextall",'USA',1,0,0],usa14:["Brooks Rogowski",'USA',1,0,0],usa8:["Mason West",'USA',1,0,0],usa22:["Tommy Bleyl",'USA',1,0,2],reid:["Chase Reid",'USA',1,1,1],usa3:["Sean Barnhill",'USA',1,1,0],usa2:["Henry Brzustewicz",'USA',0,0,0],usa15:["Carter Amico",'USA',1,0,0],usa10:["Drew Schock",'USA',1,0,0],usa5:["Jacob Rombach",'USA',1,0,0],usa4:["Asher Barnett",'USA',1,0,0],
+ genborg:["Eddie Genborg",'SWE',2,3,0],swe26:["Eric Nilson",'SWE',2,0,2],swe18:["Theo Stockselius",'SWE',2,0,2],swe23:["Bosse Meijer",'SWE',2,1,1],swe29:["Casper Juustovaara",'SWE',2,0,1],swe11:["Viktor Klingsell",'SWE',2,0,1],swe16:["Alexander Command",'SWE',1,0,0],swe15:["David Lövgren",'SWE',1,0,0],swe28:["Gustav Hillström",'SWE',2,0,0],swe24:["Leo Sundqvist",'SWE',2,0,0],swe22:["Loke Krantz",'SWE',2,0,0],swe17:["Morgan Anderberg",'SWE',2,0,0],sundstrom:["Milan Sundström",'SWE',2,0,0],swe12:["Milton Gästrin",'SWE',2,0,0],swe5:["Sascha Boumedienne",'SWE',2,1,3],swe20:["Liam Pettersson",'SWE',2,1,0],swe3:["Oliwer Sjöström",'SWE',2,1,0],swe2:["Axel Elofsson",'SWE',0,0,0],swe19:["William Håkansson",'SWE',2,0,0],swe8:["Rocky Langvardt",'SWE',2,0,0],swe6:["Karl Annborn",'SWE',2,0,0],swe4:["Malte Gustafsson",'SWE',2,0,0],
+ vanhanen:["Matias Vanhanen",'FIN',2,1,7],hemming:["Oscar Hemming",'FIN',2,3,3],suvanto:["Oliver Suvanto",'FIN',2,3,2],fin23:["Rasmus Kämäräinen",'FIN',2,0,2],fin21:["Max Westergård",'FIN',2,0,2],fin18:["Anttoni Uronen",'FIN',2,2,0],fin33:["Luca Santala",'FIN',2,0,0],fin28:["Aapo Katavisto",'FIN',2,0,0],fin24:["Jere Somervuori",'FIN',2,0,0],fin20:["Jeremi Virtanen",'FIN',2,0,0],fin19:["Jesse Pärssinen",'FIN',2,0,0],fin13:["Paavo Fugleberg",'FIN',2,0,0],fin12:["Atte Joki",'FIN',2,0,0],fin25:["Lasse Boelius",'FIN',2,0,2],fin15:["Julius Saari",'FIN',2,0,1],fin22:["Veeti Ruotsalainen",'FIN',2,1,0],fin7:["Vertti Svensk",'FIN',2,0,0],fin4:["Jesper Kotajärvi",'FIN',2,0,0],fin3:["Lenni Kokkonen",'FIN',2,0,0],fin2:["Max Laatikainen",'FIN',2,0,0],
+ ger19:["Dustin Willhöft",'GER',2,1,1],ger11:["David Lewandowski",'GER',2,1,1],ger9:["Elias Schneider",'GER',2,2,0],ger14:["Tobias Krestan",'GER',2,1,0],ger28:["Gustavs Griva",'GER',1,0,0],ger25:["Luis Becker",'GER',1,0,0],ger27:["Rihards Griva",'GER',2,0,0],ger26:["Pepino Langmeier",'GER',2,0,0],ger24:["Lukas Steinhauser",'GER',2,0,0],ger22:["Timo Kose",'GER',2,0,0],ger17:["Nikita Knaus",'GER',2,0,0],ger13:["Jonas Schwarz",'GER',2,0,0],ger10:["Maxim Schäfer",'GER',2,0,0],ger6:["Max Calce",'GER',2,0,0],handel:["Carlos Händel",'GER',2,0,3],ger21:["Moritz Warnecke",'GER',2,0,1],ger16:["Niclas Hempel",'GER',2,0,1],ger23:["Felix Krüger",'GER',0,0,0],ger20:["Fabio Kose",'GER',2,0,0],ger18:["Gordejs Radionovs",'GER',2,0,0],ger12:["Gregor Stocker",'GER',2,0,0],ger4:["Max Bleicher",'GER',2,0,0],
+ lat11:["Daniels Reidzans",'LAT',1,0,1],lat8:["Martins Klaucans",'LAT',1,0,1],lat6:["Andrejs Losans",'LAT',0,0,0],lat28:["Davids Tarvids",'LAT',1,0,0],lat27:["Roberts Freidenfelds",'LAT',1,0,0],lat24:["Daniels Serkins",'LAT',1,0,0],lat23:["Karlis Tamenieks",'LAT',1,0,0],lat22:["Stefans Rots",'LAT',1,0,0],lat18:["Roberts Naudins",'LAT',1,0,0],lat17:["Rudolfs Berzkalns",'LAT',1,0,0],lat16:["Kristers Obuks",'LAT',1,0,0],lat12:["Karlis Flugins",'LAT',1,0,0],lat10:["Roberts Polis",'LAT',1,0,0],lat9:["Henrijs Upenieks",'LAT',1,0,0],lat3:["Ricards Lisovskis",'LAT',1,1,0],lat20:["Leonards Grundmanis",'LAT',1,0,0],lat19:["Adrians Klavins",'LAT',1,0,0],lat15:["Reinis Auzins",'LAT',1,0,0],lat7:["Oskars Luks",'LAT',1,0,0],lat4:["Rolands Naglis",'LAT',1,0,0],lat2:["Krisjanis Sarts",'LAT',1,0,0],
+ nor13:["Tor Elis Hansson",'NOR',2,3,0],nor17:["Niklas Aaram-Olsen",'NOR',2,0,2],nor44:["Tinus Luc Koblar",'NOR',2,1,1],nor16:["Mikkel Eriksen",'NOR',2,1,1],nor24:["Romeo Sørensen",'NOR',2,0,1],nor10:["Linus Loob Trygg",'NOR',2,0,1],nor8:["August Jones-Nilsson",'NOR',0,0,0],nor29:["Mathias Lierhagen",'NOR',2,0,0],nor28:["Tobias Stensland",'NOR',2,0,0],nor27:["Jonas Gulbrandsen",'NOR',2,0,0],nor26:["Benjamin Haglund",'NOR',2,0,0],nor15:["Niclas Ekeland",'NOR',2,0,0],nor14:["Ola Hyldmo",'NOR',2,0,0],nor12:["Birk Hjelmåas",'NOR',2,0,0],nor3:["Alexander Kiønig",'NOR',1,0,1],nor6:["Fredrik Lunde",'NOR',2,0,1],nor5:["Noah Gagnåas",'NOR',1,0,0],nor38:["Marius Määttänen",'NOR',2,0,0],nor32:["Philip Tollefsen",'NOR',2,0,0],nor23:["Axel Christoffersen",'NOR',2,0,0],nor9:["Sondre Berg",'NOR',2,0,0],nor4:["Nils Sunde",'NOR',2,0,0],
+ sui88:["Maxime Sauthier",'SUI',2,2,0],sui34:["Florian Schenk",'SUI',2,0,1],sui27:["Cyrill Henry",'SUI',2,0,1],sui23:["Noah Franzina",'SUI',2,0,1],sui15:["Lars Steiner",'SUI',2,0,1],sui72:["Anton Besanidis",'SUI',2,1,0],sui19:["Jonah Neuenschwander",'SUI',2,1,0],sui13:["Marc Bissig",'SUI',2,1,0],sui97:["Lionel Dedial",'SUI',2,0,0],sui71:["Niklas Aebli",'SUI',2,0,0],sui62:["Mike Aeschlimann",'SUI',2,0,0],sui47:["Thierry Andrey",'SUI',2,0,0],sui8:["Jan Kneubühler",'SUI',2,0,0],sui6:["Nik Lehmann",'SUI',2,1,2],sui28:["Dennis van Gessel",'SUI',1,0,1],sui55:["Elia Pedrotti",'SUI',2,0,1],sui12:["Laurin Fuhrer",'SUI',1,0,0],sui77:["Gaël Haas",'SUI',2,0,0],sui17:["Luca Nappiot",'SUI',2,0,0],sui16:["Guus van der Kaaij",'SUI',2,0,0],sui2:["Simon Bäer",'SUI',2,0,0],
+ svk29:["Tomáš Chrenko",'SVK',1,0,1],svk21:["Adam Nemec",'SVK',1,1,0],svk12:["Ivan Bercik",'SVK',1,1,0],svk25:["Ján Chovan",'SVK',1,0,0],svk23:["Jakub Dubravík",'SVK',1,0,0],svk20:["Samuel Murín",'SVK',1,0,0],svk19:["Timothy Kazda",'SVK',1,0,0],svk18:["Maxim Simko",'SVK',1,0,0],svk17:["Ivan Matta",'SVK',1,0,0],svk16:["Samuel Karsay",'SVK',1,0,0],svk13:["Tobias Tomík",'SVK',1,0,0],svk11:["Lucian Bernat",'SVK',1,0,0],svk10:["Michal Svrček",'SVK',1,0,0],svk26:["Luka Radivojevič",'SVK',1,0,1],svk27:["Patrik Rusznyák",'SVK',1,0,0],svk22:["Adam Goljer",'SVK',1,0,0],svk14:["Jakub Floris",'SVK',1,0,0],svk9:["Patryk Zubek",'SVK',1,0,0],svk8:["Filip Kovalčík",'SVK',1,0,0],svk7:["Adam Kalman",'SVK',1,0,0],
+ ivankovic:["Jack Ivankovic",'CAN',1,0,0,'G']};
+// résultats finaux: podium [or, argent, bronze] et MVP, à remplir à la fin (ex. ['CAN','CZE','SWE'], 'dupont')
+const podium=[null,null,null]; const mvp=null;
+// matchs: [heure (UTC-6), équipe, buts, équipe, buts, 'P' prolongation ou 'T' tirs de barrage ou '', ronde éliminatoire]
+// match à venir: buts = null. Éliminatoires dont les équipes sont inconnues: [heure, ronde]
+const G=[
+ ['2026-12-26T12:00','CZE',8,'NOR',3],['2026-12-26T14:30','SWE',2,'FIN',5],['2026-12-26T17:00','CAN',7,'SUI',3],['2026-12-26T19:30','USA',6,'GER',3],
+ ['2026-12-27T12:00','LAT',1,'CZE',4],['2026-12-27T14:30','SVK',2,'SWE',5],['2026-12-27T17:00','SUI',3,'NOR',2,'P'],['2026-12-27T19:30','GER',2,'FIN',5],
+ ['2026-12-28T14:30','SVK',null,'USA',null],['2026-12-28T17:00','CAN',null,'LAT',null],
+ ['2026-12-29T12:00','SUI',null,'CZE',null],['2026-12-29T14:30','FIN',null,'USA',null],['2026-12-29T17:00','NOR',null,'CAN',null],['2026-12-29T19:30','SWE',null,'GER',null],
+ ['2026-12-30T13:00','NOR',null,'LAT',null],['2026-12-30T16:30','GER',null,'SVK',null],
+ ['2026-12-31T12:00','LAT',null,'SUI',null],['2026-12-31T14:30','FIN',null,'SVK',null],['2026-12-31T17:00','CZE',null,'CAN',null],['2026-12-31T19:30','USA',null,'SWE',null],
+ ['2027-01-02T10:00','Relégation'],['2027-01-02T12:00','Quart de finale'],['2027-01-02T14:30','Quart de finale'],['2027-01-02T17:00','Quart de finale'],['2027-01-02T19:30','Quart de finale'],
+ ['2027-01-04T15:30','Demi-finale'],['2027-01-04T19:30','Demi-finale'],['2027-01-05T15:30','Match pour le bronze'],['2027-01-05T19:30',"Match pour l'or"]];
+/* ===== FIN DES DONNÉES À METTRE À JOUR (sauf GR plus bas) ===== */
+/* ===== NOMS AFFICHÉS: [nom, badge, couleur du badge] ===== */
+const NOMS={
+ gagoon:["Xav Gagnon",'XG','#b80f2a'],
+ po:["P-O",'PO','#1565c0'],
+ xavier:["Xav Michaud",'XM','#6a3fb5'],
+ nostradavince:["Vincent Girard",'VG','#1b7540'],
+ dominic:["Dominic Michaud",'DM','#a84300'],
+ k9:["Duff 'K9' Dufresne",'K9','#14161a'],
+ nick:["Nick Giguère",'NG','#0b6f7a'],
+ zach:["Zach Michaud",'ZM','#a3246f'],
+ francis:["Francis Boulianne",'FB','#6b5a00']};
+/* ===== CHOIX DES PARTICIPANTS (formulaire), ne pas modifier ===== */
+const E=[
+ {k:'gagoon',m:['CAN','CZE','USA'],j:['rudolph','reschny','reid','cihar','dupont'],v:'dupont'},
+ {k:'po',m:['CAN','CZE','SWE'],j:['desnoyers','dupont','cihar','genborg','cullen'],v:'reschny'},
+ {k:'xavier',m:['CAN','USA','CZE'],j:['reschny','zhilkin','cihar','wyttenbach','cullen'],v:'reschny'},
+ {k:'nostradavince',m:['CAN','CZE','SWE'],j:['desnoyers','cihar','nestrasil','cullen','vanhanen'],v:'dupont'},
+ {k:'dominic',m:['CAN','USA','CZE'],j:['genborg','novotny','dupont','cullen','hemming'],v:'dupont'},
+ {k:'k9',m:['CAN','USA','SWE'],j:['dupont','reschny','desnoyers','sundstrom','nelson'],v:'dupont'},
+ {k:'nick',m:['CAN','CZE','SWE'],j:['desnoyers','cullen','reschny','cihar','zhilkin'],v:'reschny'},
+ {k:'zach',m:['CAN','USA','CZE'],j:['reschny','zhilkin','novotny','benak','cullen'],v:'ivankovic'},
+ {k:'francis',m:['CAN','FIN','CZE'],j:['dupont','desnoyers','suvanto','handel','mooney'],v:'dupont'}];
+
+const C={CAN:'Canada',CZE:'Tchéquie',USA:'États-Unis',SWE:'Suède',FIN:'Finlande',GER:'Allemagne',SUI:'Suisse',NOR:'Norvège',LAT:'Lettonie',SVK:'Slovaquie'};
+// ordre officiel de l'IIHF dans chaque groupe (à mettre à jour)
+const GR={A:['FIN','USA','SWE','SVK','GER'],B:['CZE','CAN','SUI','NOR','LAT']};
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const bd=e=>`<span class="bd" style="background:${e.c}" title="${esc(e.n)}" role="img" aria-label="${esc(e.n)}">${esc(e.b)}</span>`;
+const nom=k=>P[k][0].split(' ').slice(1).join(' ');
+const pt=k=>P[k][3]+P[k][4],pl=(n,w)=>n+' '+w+(n>1?'s':'');
+const medal=(t,i)=>podium[i]===t?5:podium.includes(t)?3:0;
+const done=podium.every(Boolean);
+
+E.forEach((e,i)=>{[e.n,e.b,e.c]=NOMS[e.k];e.id='fiche-'+(i+1);e.j.sort((a,b)=>pt(b)-pt(a));e.t=e.j.reduce((s,k)=>s+pt(k),0)+e.m.reduce((s,t,i)=>s+medal(t,i),0)+(mvp&&e.v===mvp?5:0)});
+E.sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n,'fr'));
+E.forEach(e=>e.r=1+E.filter(o=>o.t>e.t).length);
+
+const top=E.filter(e=>e.r===1),next=E.find(e=>e.r>1),L=top[0];
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a.at(-1);
+$('title').textContent=top.length>1?`${list(top.map(e=>e.n))} à égalité avec ${pl(L.t,'point')}`:`${L.n} mène avec ${pl(L.t,'point')}`;
+$('lead').textContent=`Après les matchs du ${asOf.replace(/ \d{4}$/,'')}`;
+
+const max=Math.max(20,Math.ceil(L.t/20)*20),q=[1,2,3,4].map(n=>n*max/4);
+$('marks').innerHTML='<u></u>'+q.map((v,i)=>`<i class="${['','c','','g'][i]}" style="left:${v/max*100}%"></i>`).join('');
+$('scale').innerHTML=q.map((v,i)=>`<span style="left:${v/max*100}%">${v}${i===3?' pts':''}</span>`).join('');
+$('lanes').innerHTML=E.map(e=>`<button class="lane${e.r===1?' first':''}" id="l-${e.id}" data-f="${e.id}" aria-label="${esc(e.n)}, rang ${e.r}, ${pl(e.t,'point')}"><span class="who"><span class="num">${e.r}</span>${bd(e)}<b>${esc(e.n)}</b></span><span class="run"><s style="width:${e.t/max*100}%"></s><span class="puck num" style="left:${e.t/max*100}%">${e.t}</span></span></button>`).join('');
+
+const gain=n=>n?` <span class="ok">+${n}</span>`:'';
+$('cards').innerHTML=E.map(e=>`<article class="f${e.r===1?' first':''}" id="${e.id}" data-k="${e.k}" tabindex="-1"><header>${bd(e)}<h3>${esc(e.n)}</h3><span class="num">${e.t} <small>pts</small></span></header>`+
+ e.j.map(k=>`<div class="row"><span>${esc(nom(k))}</span><em>${P[k][1]}</em><strong class="${pt(k)?'':'zero'}">${pt(k)}</strong></div>`).join('')+
+ `<div class="pod">${['Or','Argent','Bronze'].map((l,i)=>`<div><span>${l}</span><b>${e.m[i]}</b>${gain(medal(e.m[i],i))}</div>`).join('')}<div><span>MVP</span><b>${esc(nom(e.v))}</b>${gain(mvp&&e.v===mvp?5:0)}</div></div></article>`).join('');
+
+const own=k=>E.filter(e=>e.j.includes(k)),val=(k,c)=>c===5?pt(k):P[k][c];
+let all=false,col=5;
+const stats=()=>{
+ const ks=Object.keys(P).filter(k=>!P[k][5]&&(all||own(k).length)).sort((a,b)=>val(b,col)-val(a,col)||pt(b)-pt(a)||P[b][3]-P[a][3]||own(b).length-own(a).length||nom(a).localeCompare(nom(b),'fr'));
+ $('st').innerHTML=ks.map(k=>{const p=P[k],pr=p[0].split(' ')[0];return `<tr><td><span class="fn">${esc(pr)}</span><span class="ini">${esc(pr[0])}.</span> <b>${esc(nom(k))}</b> <em>${p[1]}</em></td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td><td class="p">${pt(k)}</td><td><span class="bds">${own(k).map(bd).join('')}</span></td></tr>`}).join('');
+ $('tous').textContent=all?'Joueurs choisis':'Tous les joueurs';
+ document.querySelectorAll('.st th button').forEach(b=>{const on=+b.dataset.c===col;b.parentNode.setAttribute('aria-sort',on?'descending':'none')});
+};
+stats();
+$('tous').addEventListener('click',()=>{all=!all;stats()});
+document.querySelector('.st thead').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){col=+b.dataset.c;stats()}});
+
+if(done&&mvp){$('vt').textContent='Podium et MVP';
+ $('title').textContent=top.length>1?`${list(top.map(e=>e.n))} gagnent à égalité avec ${pl(L.t,'point')}`:`${L.n} gagne le pool avec ${pl(L.t,'point')}`}
+const vote=(h,f,lab)=>{const m={};E.forEach(e=>(m[f(e)]??=[]).push(e.n));return `<div><h3>${h}</h3>${Object.entries(m).sort((a,b)=>b[1].length-a[1].length).map(([k,a])=>`<div class="v"><div><span>${esc(lab(k))}</span><span>${a.length}</span></div><i style="width:${a.length/E.length*100}%"></i></div>`).join('')}</div>`};
+$('votes').innerHTML=['Or','Argent','Bronze'].map((h,i)=>vote(h,e=>e.m[i],k=>C[k])).join('')+vote('MVP',e=>e.v,nom);
+
+const at=g=>new Date(g[0]+':00-06:00'),tz='America/Toronto';
+const day=new Intl.DateTimeFormat('fr-CA',{weekday:'long',day:'numeric',month:'long',timeZone:tz});
+const hm=d=>{const [h,m]=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:tz}).format(d).split(':');return +h+' h'+(m==='00'?'':' '+m)};
+const by={};G.forEach(g=>(by[g[0].slice(0,10)]??=[]).push(g));
+const show=ds=>ds.map(a=>`<div><h3>${day.format(at(a[0])).replace(/^./,c=>c.toUpperCase())}</h3>${a.map(g=>{
+ if(g.length<4)return `<div class="g x"><span>${esc(g[1])}</span><b class="t">${hm(at(g))}</b></div>`;
+ const f=g[2]!=null;return `<div class="g"><span class="${f&&g[2]>g[4]?'w':''}">${C[g[1]]}</span><b class="${f?'':'t'}">${f?g[2]+' – '+g[4]+(g[5]?`<small>${g[5]==='T'?'t. b.':'prol.'}</small>`:''):hm(at(g))}</b><span class="${f&&g[4]>g[2]?'w':''}">${C[g[3]]}</span>${g[6]?`<small class="rd">${esc(g[6])}</small>`:''}</div>`}).join('')}</div>`).join('');
+const ds=Object.values(by),fin=g=>g.length>3&&g[2]!=null;
+$('days').innerHTML=show([...new Set([ds.findLast(a=>a.some(fin)),ds.find(a=>a.some(g=>!fin(g)))])].filter(Boolean));
+$('all').innerHTML=show(ds);
+
+$('grp').innerHTML=Object.entries(GR).map(([n,ts])=>{const S=ts.map(t=>{const s={t,p:0,v:0,vp:0,dp:0,d:0,f:0,a:0,x:0};G.forEach(g=>{if(g[0]>'2027'||g[2]==null)return;const h=g[1]===t;if(!h&&g[3]!==t)return;const f=h?g[2]:g[4],a=h?g[4]:g[2];s.p++;s.f+=f;s.a+=a;s[f>a?(g[5]?'vp':'v'):(g[5]?'dp':'d')]++});s.x=3*s.v+2*s.vp+s.dp;return s});
+ return `<div><h3>Groupe ${n}</h3><table class="gt"><thead><tr><th>Équipe</th>${[['MJ','Matchs joués'],['V','Victoires'],['VP','Victoires en prolongation ou aux tirs de barrage'],['DP','Défaites en prolongation ou aux tirs de barrage'],['D','Défaites'],['BP','Buts pour'],['BC','Buts contre'],['+/−','Différentiel'],['Pts','Points']].map(([a,t])=>`<th title="${t}">${a}</th>`).join('')}</tr></thead><tbody>${S.map(s=>`<tr><td>${C[s.t]}</td>${[s.p,s.v,s.vp,s.dp,s.d,s.f,s.a,(s.f>s.a?'+':s.f<s.a?'−':'')+Math.abs(s.f-s.a),s.x].map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}).join('');
+
+const key='pool-wjc-2027-moi';
+const mark=k=>{E.forEach(e=>{const on=e.k===k;$(e.id).classList.toggle('me',on);$('l-'+e.id).classList.toggle('me',on)})};
+try{mark(localStorage.getItem(key))}catch{}
+$('lanes').addEventListener('click',ev=>{const b=ev.target.closest('.lane');if(!b)return;const f=$(b.dataset.f);mark(f.dataset.k);try{localStorage.setItem(key,f.dataset.k)}catch{}
+ f.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});f.focus({preventScroll:true})});
+}
+</script>
+</body>
+</html>
