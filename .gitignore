@@ -1,5 +1,8 @@
-# Seule la page est publique
+# Seuls la page et le bouton de mise à jour sont publics
 *
 !.gitignore
 !.nojekyll
 !index.html
+!maj-wiki.js
+!.github/
+!.github/**

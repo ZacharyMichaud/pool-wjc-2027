@@ -153,7 +153,7 @@ a{color:var(--blue)}
 </section>
 
 <footer class="band">
-  <p>Source : <a href="https://www.iihf.com/tournaments/2027/iihf-world-junior-championship-2027/stats">IIHF</a></p>
+  <p>Source : <a href="https://www.iihf.com/tournaments/2027/iihf-world-junior-championship-2027/stats">IIHF</a><span id="prov"></span></p>
 </footer>
 
 <script>
@@ -177,6 +177,8 @@ const P={
  ivankovic:["Jack Ivankovic",'CAN',1,0,0,'G']};
 // résultats finaux: podium [or, argent, bronze] et MVP, à remplir à la fin (ex. ['CAN','CZE','SWE'], 'dupont')
 const podium=[null,null,null]; const mvp=null;
+// matchs ajoutés avec les chiffres de Wikipedia, à remplacer par ceux de l'IIHF (vidé par maj-stats.js)
+const prov=[];
 // matchs: [heure (UTC-6), équipe, buts, équipe, buts, 'P' prolongation ou 'T' tirs de barrage ou '', ronde éliminatoire]
 // match à venir: buts = null. Éliminatoires dont les équipes sont inconnues: [heure, ronde]
 const G=[
@@ -273,6 +275,8 @@ $('all').innerHTML=show(ds);
 
 $('grp').innerHTML=Object.entries(GR).map(([n,ts])=>{const S=ts.map(t=>{const s={t,p:0,v:0,vp:0,dp:0,d:0,f:0,a:0,x:0};G.forEach(g=>{if(g[0]>'2027'||g[2]==null)return;const h=g[1]===t;if(!h&&g[3]!==t)return;const f=h?g[2]:g[4],a=h?g[4]:g[2];s.p++;s.f+=f;s.a+=a;s[f>a?(g[5]?'vp':'v'):(g[5]?'dp':'d')]++});s.x=3*s.v+2*s.vp+s.dp;return s});
  return `<div><h3>Groupe ${n}</h3><table class="gt"><thead><tr><th>Équipe</th>${[['MJ','Matchs joués'],['V','Victoires'],['VP','Victoires en prolongation ou aux tirs de barrage'],['DP','Défaites en prolongation ou aux tirs de barrage'],['D','Défaites'],['BP','Buts pour'],['BC','Buts contre'],['+/−','Différentiel'],['Pts','Points']].map(([a,t])=>`<th title="${t}">${a}</th>`).join('')}</tr></thead><tbody>${S.map(s=>`<tr><td>${C[s.t]}</td>${[s.p,s.v,s.vp,s.dp,s.d,s.f,s.a,(s.f>s.a?'+':s.f<s.a?'−':'')+Math.abs(s.f-s.a),s.x].map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}).join('');
+
+if(prov.length)$('prov').textContent=' et Wikipedia (derniers matchs, à confirmer)';
 
 const key='pool-wjc-2027-moi';
 const mark=k=>{E.forEach(e=>{const on=e.k===k;$(e.id).classList.toggle('me',on);$('l-'+e.id).classList.toggle('me',on)})};

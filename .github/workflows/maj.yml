@@ -1,0 +1,35 @@
+name: Mettre à jour le pool
+
+# bouton "Run workflow" seulement, aucun horaire
+on: workflow_dispatch
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: maj-pool
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lire Wikipedia et mettre la page à jour
+        run: node maj-wiki.js index.html
+      - name: Envoyer la page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then echo "Rien à envoyer"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Mise à jour à la main (Wikipedia)"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          for i in $(seq 1 24); do
+            sleep 5
+            if curl -s "https://zacharymichaud.github.io/pool-wjc-2027/?v=$GITHUB_RUN_ID$i" | cmp -s - index.html; then echo "Page en ligne"; exit 0; fi
+          done
+          echo "::warning::La page est envoyée, mais pas encore visible"
