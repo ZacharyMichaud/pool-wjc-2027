@@ -279,6 +279,15 @@ const mark=k=>{E.forEach(e=>{const on=e.k===k;$(e.id).classList.toggle('me',on);
 try{mark(localStorage.getItem(key))}catch{}
 $('lanes').addEventListener('click',ev=>{const b=ev.target.closest('.lane');if(!b)return;const f=$(b.dataset.f);mark(f.dataset.k);try{localStorage.setItem(key,f.dataset.k)}catch{}
  f.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});f.focus({preventScroll:true})});
+
+// site public: à l'ouverture et au retour sur la page, recharge si une version plus récente est en ligne
+if(location.hostname.endsWith('github.io')){
+ let t=0;
+ const neuf=async()=>{if(document.hidden||Date.now()-t<1e4)return;t=Date.now();
+  try{const r=await fetch(location.pathname,{cache:'no-cache'}),d=r.ok&&r.headers.get('last-modified');
+   if(d&&new Date(d)-new Date(document.lastModified)>1e3&&sessionStorage.getItem('maj')!==d){sessionStorage.setItem('maj',d);location.reload()}}catch{}};
+ neuf();addEventListener('pageshow',neuf);document.addEventListener('visibilitychange',neuf);setInterval(neuf,3e5);
+}
 }
 </script>
 </body>
