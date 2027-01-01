@@ -1,7 +1,9 @@
 name: Mettre à jour le pool
 
-# bouton "Run workflow" seulement, aucun horaire
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * 2-6 1 *'
 
 permissions:
   contents: write
