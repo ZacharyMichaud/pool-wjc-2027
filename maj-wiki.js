@@ -25,7 +25,8 @@ const champ = (b, k) => (b.match(new RegExp(`^\\|\\s*${k}\\s*=(.*)$`, 'm')) || [
     const s = simple(brut), c = Object.keys(P).filter(k => P[k][1] === eq).map(k => [k, simple(P[k][0]).split(' ')]);
     const essais = [x => x.slice(1).join(' ') === s, x => x.join(' ') === s,
       x => { const m = s.match(/^([a-z]+)\.? (.+)$/); return m && x.slice(1).join(' ') === m[2] && x[0].startsWith(m[1]); },
-      x => x.join(' ').endsWith(' ' + s)];
+      x => x.join(' ').endsWith(' ' + s),
+      x => x.at(-1) === s.split(' ').at(-1)]; // autre prénom (Mike/Michael): nom de famille unique dans l'équipe
     for (const t of essais) { const m = c.filter(x => t(x[1])); if (m.length === 1) return m[0][0]; if (m.length > 1) return null; }
     return null;
   };
@@ -60,12 +61,13 @@ const champ = (b, k) => (b.match(new RegExp(`^\\|\\s*${k}\\s*=(.*)$`, 'm')) || [
     const fini = s1 !== s2 && gras[0] === s1 > s2 && gras[1] === s2 > s1 && maintenant - new Date(quand + ':00-06:00') > 130 * 6e4;
     if (!fini) { attente.push(`${nom} : pas encore final`); continue; }
     const fin = /GWS|shootout|\bSO\b/i.test(sc) ? 'T' : /OT|overtime/i.test(sc) ? 'P' : '';
-    const pts = {}, pb = [];
+    const pts = {}, pb = []; let hors = 0;
     for (const [eq, t, s, gagne] of [[e1, 'goals1', s1, s1 > s2], [e2, 'goals2', s2, s2 > s1]]) {
       const L = buts(champ(bloc, t)), voulu = s - (fin === 'T' && gagne ? 1 : 0);
       if (L.length !== voulu || L.includes(null)) { pb.push('les buteurs ne sont pas tous sur Wikipedia'); continue; }
       for (const but of L) but.forEach((x, i) => {
         const k = joueur(eq, x);
+        if (!k && i && but.length <= 3 && !Object.keys(P).some(c => P[c][1] === eq && simple(P[c][0]).split(' ').at(-1) === simple(x).split(' ').at(-1))) { hors++; return; } // passe d'un gardien ou d'un joueur absent de la page
         if (!k || but.length > 3) pb.push('joueur non reconnu (' + eq + ')'); else (pts[k] ??= [0, 0])[i ? 1 : 0]++;
       });
     }
@@ -78,7 +80,7 @@ const champ = (b, k) => (b.match(new RegExp(`^\\|\\s*${k}\\s*=(.*)$`, 'm')) || [
       html = html.replace(re, (_, a, x, y) => `${a},${+x + bu},${+y + ai}`);
     }
     html = html.replace(/const prov=\[([^\]]*)\]/, (_, x) => `const prov=[${x ? x + ',' : ''}'${quand}']`);
-    ajoutes.push(`${nom} : ${s1}–${s2}${fin === 'P' ? ' en prolongation' : fin === 'T' ? ' aux tirs de barrage' : ''}`);
+    ajoutes.push(`${nom} : ${s1}–${s2}${fin === 'P' ? ' en prolongation' : fin === 'T' ? ' aux tirs de barrage' : ''}${hors ? ` (${hors} passe${hors > 1 ? 's' : ''} hors liste, gardien probable)` : ''}`);
   }
 
   if (ajoutes.length) {
